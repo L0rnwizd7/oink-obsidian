@@ -357,6 +357,12 @@ tokens below.
   --blockquote-border-thickness: 2px;
   --blockquote-font-style: normal;
   --code-background: var(--oink-code-surface);
+  /* Obsidian 1.16.2+ paints inline code through its own roles, separate
+     from --code-background (which stays the code-block surface), and
+     splits live-preview inline code into formatting and content spans.
+     Both must resolve to the ink-chip wash, see the rules below. */
+  --code-inline-background: color-mix(in srgb, var(--oink-ink) 5%, transparent);
+  --code-inline-border-color: var(--oink-line);
   --code-normal: var(--oink-code-normal);
   --code-comment: var(--oink-code-comment);
   --code-function: var(--oink-code-function);
@@ -731,14 +737,17 @@ body {
 }
 
 /* Inline code is an ink chip: a 5% ink wash under a hairline border,
-   in the body ink, never a second code color. */
+   in the body ink, never a second code color. On current Obsidian the
+   --code-inline-background role above already hands the wash to every
+   inline-code span; these rules keep the reading-view frame and the
+   older versions (which know none of the --code-inline-* roles) in line. */
 .markdown-rendered :not(pre) > code {
   border: 1px solid var(--oink-line);
-  background-color: color-mix(in srgb, var(--oink-ink) 5%, transparent);
+  background-color: var(--code-inline-background);
 }
 
 .markdown-source-view.mod-cm6 .cm-inline-code {
-  background-color: color-mix(in srgb, var(--oink-ink) 5%, transparent);
+  background-color: var(--code-inline-background);
 }
 
 /* Code blocks keep the white/deep surface and take the strong frame. */
